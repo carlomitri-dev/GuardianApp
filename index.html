@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guardian - Home Worker Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-bg: #f8fafc; /* slate-50 */
+            --secondary-bg: #ffffff;
+            --sidebar-bg: #0f172a; /* slate-900 */
+            --text-primary: #0f172a; /* slate-900 */
+            --text-secondary: #64748b; /* slate-500 */
+            --text-light: #f8fafc; /* slate-50 */
+            --accent-color: #3b82f6; /* blue-500 */
+            --danger-color: #ef4444; /* red-500 */
+            --warning-color: #f97316; /* orange-500 */
+            --success-color: #22c55e; /* green-500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-primary);
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal-backdrop {
+            background-color: rgba(0,0,0,0.5);
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb; /* blue-600 */
+        }
+        .nav-item.active {
+            background-color: var(--accent-color);
+            color: var(--text-light);
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar w-64 -translate-x-full md:translate-x-0 bg-sidebar-bg text-text-light flex-shrink-0">
+        <div class="p-4 border-b border-slate-700">
+            <h1 class="text-2xl font-bold flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>Guardian</h1>
+            <p class="text-xs text-slate-400">Management System</p>
+        </div>
+        <nav class="mt-4">
+            <a href="#" id="nav-dashboard" class="nav-item flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-slate-700 active">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a href="#" id="nav-workers" class="nav-item flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-slate-700">
+                <i data-lucide="users"></i> Workers
+            </a>
+            <a href="#" id="nav-sponsors" class="nav-item flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-slate-700">
+                <i data-lucide="briefcase"></i> Sponsors
+            </a>
+            <a href="#" id="nav-settings" class="nav-item flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-slate-700">
+                <i data-lucide="settings"></i> Settings
+            </a>
+        </nav>
+        <div class="p-4 mt-auto text-xs text-slate-400">
+            <p>&copy; 2025 Guardian Systems</p>
+            <p>Your User ID: <span id="userIdDisplay" class="font-mono"></span></p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-y-auto">
+        <header class="flex items-center justify-between p-4 bg-white border-b">
+            <button id="menu-toggle" class="md:hidden">
+                <i data-lucide="menu"></i>
+            </button>
+            <h2 id="page-title" class="text-xl font-semibold">Dashboard</h2>
+            <div id="main-action-button"></div>
+        </header>
+        
+        <div id="app-content" class="p-4 md:p-6">
+            <!-- Loading Indicator -->
+            <div id="loading" class="flex justify-center items-center h-full">
+                <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-accent-color"></div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="page-dashboard" class="page hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Stats Cards -->
+                    <div class="bg-white p-5 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Total Workers</p>
+                            <p id="stat-total-workers" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i data-lucide="users" class="h-12 w-12 text-blue-500 opacity-50"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Total Sponsors</p>
+                            <p id="stat-total-sponsors" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i data-lucide="briefcase" class="h-12 w-12 text-green-500 opacity-50"></i>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500">Alerts</p>
+                            <p id="stat-total-alerts" class="text-3xl font-bold">0</p>
+                        </div>
+                        <i data-lucide="bell" class="h-12 w-12 text-red-500 opacity-50"></i>
+                    </div>
+                </div>
+                
+                <div id="alerts-container" class="mt-8 bg-white p-6 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Upcoming Expiries & Alerts</h3>
+                    <div id="alerts-list" class="space-y-3">
+                        <!-- Alerts will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workers Page -->
+            <div id="page-workers" class="page hidden">
+                <div class="mb-4">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"></i>
+                        <input type="search" id="worker-search" placeholder="Search workers by name, sponsor, or nationality..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-accent-color focus:border-accent-color">
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="name">Name <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="sponsorName">Sponsor <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="nationality">Nationality <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="status">Status <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="passportExpiry">Passport Expiry <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="visaExpiry">Visa Expiry <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workers-table-body">
+                           <!-- Worker rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sponsors Page -->
+            <div id="page-sponsors" class="page hidden">
+                 <div class="mb-4">
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"></i>
+                        <input type="search" id="sponsor-search" placeholder="Search sponsors by name, phone, or address..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-accent-color focus:border-accent-color">
+                    </div>
+                </div>
+                 <div class="bg-white rounded-lg shadow-md overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-600 uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="name">Name <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="phone">Phone <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="address">Address <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 cursor-pointer hover:bg-slate-200" data-sort="workerCount">Active Workers <span class="sort-icon"></span></th>
+                                <th scope="col" class="px-6 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sponsors-table-body">
+                           <!-- Sponsor rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="page-settings" class="page hidden">
+                <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="text-lg font-semibold mb-4">Company License Information</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="license-name" class="block text-sm font-medium text-slate-700">License Name/Number</label>
+                            <input type="text" id="license-name" class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-accent-color focus:border-accent-color">
+                        </div>
+                        <div>
+                            <label for="license-expiry" class="block text-sm font-medium text-slate-700">Expiry Date</label>
+                            <input type="date" id="license-expiry" class="mt-1 block w-full px-3 py-2 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-accent-color focus:border-accent-color">
+                        </div>
+                        <button id="save-settings-btn" class="w-full btn-primary font-bold py-2 px-4 rounded-md">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modals -->
+    <div id="modal-container"></div>
+    
+    <script>
+        window.__firebase_config = '{"apiKey": "AIzaSyBX-W1kiByctzkr2G1aPxi1h03Z587KavU", "authDomain": "schoolgcgroup.firebaseapp.com", "projectId": "schoolgcgroup", "storageBucket": "schoolgcgroup.firebasestorage.app", "messagingSenderId": "536898553945", "appId": "1:536898553945:web:1a2516196787038d4d8948", "measurementId": "G-KV2D7T4QNH"}';
+    </script>
+    <script type="module">
+        import { initializeApp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL STATE ---
+        let db, auth;
+        let userId = null;
+        const state = {
+            workers: [],
+            sponsors: [],
+            settings: {
+                licenseName: '',
+                licenseExpiry: ''
+            },
+            currentPage: 'dashboard',
+            workerSearchTerm: '',
+            sponsorSearchTerm: '',
+            workerSort: { key: 'name', order: 'asc' },
+            sponsorSort: { key: 'name', order: 'asc' },
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        const nationalities = [
+            "Afghan", "Albanian", "Algerian", "American", "Andorran", "Angolan", "Antiguans", "Argentinean", "Armenian", "Australian",
+            "Austrian", "Azerbaijani", "Bahamian", "Bahraini", "Bangladeshi", "Barbadian", "Barbudans", "Batswana", "Belarusian",
+            "Belgian", "Belizean", "Beninese", "Bhutanese", "Bolivian", "Bosnian", "Brazilian", "British", "Bruneian", "Bulgarian",
+            "Burkinabe", "Burmese", "Burundian", "Cambodian", "Cameroonian", "Canadian", "Cape Verdean", "Central African", "Chadian",
+            "Chilean", "Chinese", "Colombian", "Comoran", "Congolese", "Costa Rican", "Croatian", "Cuban", "Cypriot", "Czech",
+            "Danish", "Djibouti", "Dominican", "Dutch", "East Timorese", "Ecuadorean", "Egyptian", "Emirian", "Equatorial Guinean",
+            "Eritrean", "Estonian", "Ethiopian", "Fijian", "Filipino", "Finnish", "French", "Gabonese", "Gambian", "Georgian",
+            "German", "Ghanaian", "Greek", "Grenadian", "Guatemalan", "Guinea-Bissauan", "Guinean", "Guyanese", "Haitian",
+            "Herzegovinian", "Honduran", "Hungarian", "I-Kiribati", "Icelander", "Indian", "Indonesian", "Iranian", "Iraqi",
+            "Irish", "Israeli", "Italian", "Ivorian", "Jamaican", "Japanese", "Jordanian", "Kazakhstani", "Kenyan",
+            "Kittian and Nevisian", "Kuwaiti", "Kyrgyz", "Laotian", "Latvian", "Lebanese", "Liberian", "Libyan", "Liechtensteiner",
+            "Lithuanian", "Luxembourger", "Macedonian", "Malagasy", "Malawian", "Malaysian", "Maldivan", "Malian", "Maltese",
+            "Marshallese", "Mauritanian", "Mauritian", "Mexican", "Micronesian", "Moldovan", "Monacan", "Mongolian", "Moroccan",
+            "Mosotho", "Motswana", "Mozambican", "Namibian", "Nauruan", "Nepalese", "New Zealander", "Nicaraguan", "Nigerian",
+            "Nigerien", "North Korean", "Northern Irish", "Norwegian", "Omani", "Pakistani", "Palauan", "Panamanian",
+            "Papua New Guinean", "Paraguayan", "Peruvian", "Polish", "Portuguese", "Qatari", "Romanian", "Russian", "Rwandan",
+            "Saint Lucian", "Salvadoran", "Samoan", "San Marinese", "Sao Tomean", "Saudi", "Scottish", "Senegalese", "Serbian",
+            "Seychellois", "Sierra Leonean", "Singaporean", "Slovakian", "Slovenian", "Solomon Islander", "Somali", "South African",
+            "South Korean", "Spanish", "Sri Lankan", "Sudanese", "Surinamer", "Swazi", "Swedish", "Swiss", "Syrian", "Taiwanese",
+            "Tajik", "Tanzanian", "Thai", "Togolese", "Tongan", "Trinidadian or Tobagonian", "Tunisian", "Turkish", "Tuvaluan",
+            "Ugandan", "Ukrainian", "Uruguayan", "Uzbekistani", "Venezuelan", "Vietnamese", "Welsh", "Yemenite", "Zambian", "Zimbabwean"
+        ];
+
+        // --- UTILITY FUNCTIONS ---
+        const $ = (selector) => document.querySelector(selector);
+        const $$ = (selector) => document.querySelectorAll(selector);
+        const showPage = (pageId) => {
+            $$('.page').forEach(p => p.classList.add('hidden'));
+            $(`#page-${pageId}`).classList.remove('hidden');
+            $$('.nav-item').forEach(n => n.classList.remove('active'));
+            $(`#nav-${pageId}`).classList.add('active');
+            $('#page-title').textContent = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+            state.currentPage = pageId;
+            renderActionButtons();
+        };
+
+        const formatDate = (dateString) => {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            if(isNaN(date.getTime())) return 'Invalid Date';
+            // Add one day to correct for timezone issues with date inputs
+            date.setDate(date.getDate() + 1);
+            return date.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+        };
+        
+        const daysUntil = (dateString) => {
+            if (!dateString) return Infinity;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expiry = new Date(dateString);
+            const diffTime = expiry - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        };
+        
+        // --- MODAL & FORM HANDLING ---
+        const openModal = (modalHTML) => {
+            $('#modal-container').innerHTML = modalHTML;
+            const modalBackdrop = $('#modal-backdrop');
+            const modalContent = $('#modal-content');
+            setTimeout(() => {
+                modalBackdrop.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        };
+
+        const closeModal = () => {
+            const modalBackdrop = $('#modal-backdrop');
+            const modalContent = $('#modal-content');
+            if(modalBackdrop) {
+                modalBackdrop.classList.add('opacity-0');
+                modalContent.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => $('#modal-container').innerHTML = '', 300);
+            }
+        };
+
+        window.closeModal = closeModal; // Make accessible from inline onclick
+
+        const showAlertModal = (title, message) => {
+            const modalHTML = `
+                <div id="modal-backdrop" class="fixed inset-0 z-40 opacity-0 transition-opacity duration-300" style="background-color: rgba(0,0,0,0.5);"></div>
+                <div id="modal-content" class="fixed inset-0 z-50 flex items-center justify-center p-4 transform scale-95 opacity-0 transition-transform duration-300">
+                    <div class="bg-white rounded-lg shadow-xl w-full max-w-sm">
+                        <div class="p-6 text-center">
+                             <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100">
+                                <i data-lucide="info" class="h-6 w-6 text-blue-600"></i>
+                            </div>
+                            <h3 class="text-lg leading-6 font-medium text-gray-900 mt-4">${title}</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500">${message}</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 text-center">
+                            <button onclick="closeModal()" type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 btn-primary text-base font-medium sm:w-auto sm:text-sm">
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal(modalHTML);
+            lucide.createIcons();
+        };
+
+        const showConfirmationModal = (title, message, onConfirm) => {
+            const modalHTML = `
+                <div id="modal-backdrop" class="fixed inset-0 z-40 opacity-0 transition-opacity duration-300" style="background-color: rgba(0,0,0,0.5);"></div>
+                <div id="modal-content" class="fixed inset-0 z-50 flex items-center justify-center p-4 transform scale-95 opacity-0 transition-transform duration-300">
+                    <div class="bg-white rounded-lg shadow-xl w-full max-w-sm">
+                        <div class="p-6">
+                            <div class="flex items-start gap-3">
+                                <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0">
+                                    <i data-lucide="alert-triangle" class="h-6 w-6 text-red-600"></i>
+                                </div>
+                                <div class="mt-0 text-left">
+                                    <h3 class="text-lg leading-6 font-medium text-gray-900">${title}</h3>
+                                    <div class="mt-2">
+                                        <p class="text-sm text-gray-500">${message}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse gap-2">
+                            <button id="confirm-action-btn" type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-danger-color text-base font-medium text-white hover:bg-red-700 sm:w-auto sm:text-sm">
+                                Confirm
+                            </button>
+                            <button onclick="closeModal()" type="button" class="w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 mt-3 sm:mt-0 sm:w-auto sm:text-sm">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openModal(modalHTML);
+            lucide.createIcons();
+
+            const confirmBtn = $('#confirm-action-btn');
+            confirmBtn.addEventListener('click', () => {
+                onConfirm();
+                closeModal();
+            }, { once: true });
+        };
+
+        const getSponsorOptions = (selectedSponsorId = '') => {
+            if (state.sponsors.length === 0) {
+                return `<option value="">No sponsors available. Add one first.</option>`;
+            }
+            return state.sponsors.map(s => 
+                `<option value="${s.id}" ${s.id === selectedSponsorId ? 'selected' : ''}>${s.name}</option>`
+            ).join('');
+        };
+
+        const getNationalityOptions = (selectedNationality = '') => {
+            return nationalities.map(n =>
+                `<option value="${n}" ${n === selectedNationality ? 'selected' : ''}>${n}</option>`
+            ).join('');
+        };
+
+        // --- RENDER FUNCTIONS ---
+        const renderActionButtons = () => {
+            const container = $('#main-action-button');
+            let buttonHTML = '';
+            if (state.currentPage === 'workers') {
+                buttonHTML = `<button id="add-worker-btn" class="btn-primary flex items-center gap-2 font-semibold py-2 px-4 rounded-md text-sm"><i data-lucide="plus-circle" class="h-4 w-4"></i> Add Worker</button>`;
+            } else if (state.currentPage === 'sponsors') {
+                buttonHTML = `<button id="add-sponsor-btn" class="btn-primary flex items-center gap-2 font-semibold py-2 px-4 rounded-md text-sm"><i data-lucide="plus-circle" class="h-4 w-4"></i> Add Sponsor</button>`;
+            }
+            container.innerHTML = buttonHTML;
+            lucide.createIcons();
+        };
+
+        const renderWorkersTable = () => {
+            const tbody = $('#workers-table-body');
+            
+            // 1. Filter
+            const searchTerm = state.workerSearchTerm.toLowerCase();
+            const filteredWorkers = state.workers.map(w => {
+                // Pre-calculate derived data for sorting and filtering
+                const sponsor = state.sponsors.find(s => s.id === w.sponsorId);
+                
+                const soonestExpiry = Math.min(...w.documents.map(d => daysUntil(d.expiryDate)));
+                let statusLabel = 'Active';
+                let statusSortPriority = 3; // 1 = Alert, 2 = Warning, 3 = Active
+                let statusColor = 'bg-green-100 text-green-800';
+                if (soonestExpiry <= 30) {
+                    statusLabel = 'Alert';
+                    statusSortPriority = 1;
+                    statusColor = 'bg-red-100 text-red-800';
+                } else if (soonestExpiry <= 90) {
+                    statusLabel = 'Warning';
+                    statusSortPriority = 2;
+                    statusColor = 'bg-orange-100 text-orange-800';
+                }
+
+                return { 
+                    ...w, 
+                    sponsorName: sponsor ? sponsor.name : 'Unassigned',
+                    status: {
+                        label: statusLabel,
+                        sortPriority: statusSortPriority,
+                        color: statusColor
+                    }
+                };
+            }).filter(w => {
+                return (
+                    w.name.toLowerCase().includes(searchTerm) ||
+                    w.sponsorName.toLowerCase().includes(searchTerm) ||
+                    w.nationality.toLowerCase().includes(searchTerm) ||
+                    w.status.label.toLowerCase().includes(searchTerm)
+                );
+            });
+
+            // 2. Sort
+            const { key, order } = state.workerSort;
+            filteredWorkers.sort((a, b) => {
+                let valA, valB;
+
+                if (key === 'status') {
+                    valA = a.status.sortPriority;
+                    valB = b.status.sortPriority;
+                } else if (key === 'passportExpiry' || key === 'visaExpiry') {
+                    const docType = key === 'passportExpiry' ? 'Passport' : 'Visa';
+                    const docA = a.documents.find(d => d.type === docType);
+                    const docB = b.documents.find(d => d.type === docType);
+                    valA = docA && docA.expiryDate ? new Date(docA.expiryDate) : new Date(0); // Old date for N/A
+                    valB = docB && docB.expiryDate ? new Date(docB.expiryDate) : new Date(0);
+                } else {
+                    valA = a[key]?.toLowerCase() || '';
+                    valB = b[key]?.toLowerCase() || '';
+                }
+
+                if (valA < valB) return order === 'asc' ? -1 : 1;
+                if (valA > valB) return order === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            if (filteredWorkers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-6 text-slate-500">No workers match your search.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredWorkers.map(w => {
+                const visa = w.documents.find(d => d.type === 'Visa');
+                const passport = w.documents.find(d => d.type === 'Passport');
+                const visaExpiry = visa ? formatDate(visa.expiryDate) : 'N/A';
+                const passportExpiry = passport ? formatDate(passport.expiryDate) : 'N/A';
+
+                return `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="px-6 py-4 font-medium">${w.name}</td>
+                        <td class="px-6 py-4">${w.sponsorName}</td>
+                        <td class="px-6 py-4">${w.nationality}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-xs font-medium rounded-full ${w.status.color}">
+                                ${w.status.label}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">${passportExpiry}</td>
+                        <td class="px-6 py-4">${visaExpiry}</td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button class="edit-worker-btn p-2 text-slate-500 hover:text-accent-color" data-id="${w.id}"><i data-lucide="edit" class="h-4 w-4"></i></button>
+                            <button class="delete-worker-btn p-2 text-slate-500 hover:text-danger-color" data-id="${w.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+            updateSortIcons('page-workers', key, order);
+        };
+        
+        const renderSponsorsTable = () => {
+            const tbody = $('#sponsors-table-body');
+            
+            // 1. Filter
+            const searchTerm = state.sponsorSearchTerm.toLowerCase();
+            const filteredSponsors = state.sponsors.map(s => {
+                return { ...s, workerCount: state.workers.filter(w => w.sponsorId === s.id).length };
+            }).filter(s => {
+                return (
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    (s.phone && s.phone.toLowerCase().includes(searchTerm)) ||
+                    (s.address && s.address.toLowerCase().includes(searchTerm))
+                );
+            });
+
+            // 2. Sort
+            const { key, order } = state.sponsorSort;
+            filteredSponsors.sort((a, b) => {
+                const valA = (typeof a[key] === 'string') ? a[key].toLowerCase() : a[key];
+                const valB = (typeof b[key] === 'string') ? b[key].toLowerCase() : b[key];
+                if (valA < valB) return order === 'asc' ? -1 : 1;
+                if (valA > valB) return order === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            if (filteredSponsors.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center p-6 text-slate-500">No sponsors match your search.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filteredSponsors.map(s => {
+                return `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="px-6 py-4 font-medium">${s.name}</td>
+                        <td class="px-6 py-4">${s.phone}</td>
+                        <td class="px-6 py-4">${s.address}</td>
+                        <td class="px-6 py-4">${s.workerCount}</td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button class="edit-sponsor-btn p-2 text-slate-500 hover:text-accent-color" data-id="${s.id}"><i data-lucide="edit" class="h-4 w-4"></i></button>
+                            <button class="delete-sponsor-btn p-2 text-slate-500 hover:text-danger-color" data-id="${s.id}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+            updateSortIcons('page-sponsors', key, order);
+        };
+
+        const updateSortIcons = (pageId, sortKey, sortOrder) => {
+            $$(`#${pageId} th[data-sort]`).forEach(th => {
+                const icon = th.querySelector('.sort-icon');
+                if (th.dataset.sort === sortKey) {
+                    icon.innerHTML = sortOrder === 'asc' 
+                        ? `<i data-lucide="arrow-up" class="inline-block ml-1 h-4 w-4"></i>`
+                        : `<i data-lucide="arrow-down" class="inline-block ml-1 h-4 w-4"></i>`;
+                } else {
+                    icon.innerHTML = `<i data-lucide="chevrons-up-down" class="inline-block ml-1 h-4 w-4 text-slate-400"></i>`;
+                }
+            });
+            lucide.createIcons();
+        };
+
+        const renderDashboard = () => {
+            $('#stat-total-workers').textContent = state.workers.length;
+            $('#stat-total-sponsors').textContent = state.sponsors.length;
+            
+            const alerts = [];
+            // Worker document alerts
+            state.workers.forEach(w => {
+                w.documents.forEach(d => {
+                    const days = daysUntil(d.expiryDate);
+                    if (days <= 90) {
+                        alerts.push({
+                            days,
+                            message: `${d.type} for <strong>${w.name}</strong> expires in ${days} days.`,
+                            workerId: w.id
+                        });
+                    }
+                });
+            });
+
+            // Company license alert
+            if(state.settings.licenseExpiry) {
+                const licenseDays = daysUntil(state.settings.licenseExpiry);
+                if (licenseDays <= 90) {
+                    alerts.push({ days: licenseDays, message: `Your <strong>Company License</strong> expires in ${licenseDays} days.`, type: 'license' });
+                }
+            }
+
+            alerts.sort((a, b) => a.days - b.days);
+            $('#stat-total-alerts').textContent = alerts.length;
+            
+            const alertsList = $('#alerts-list');
+            if (alerts.length === 0) {
+                alertsList.innerHTML = `<div class="text-center p-4 text-slate-500">
+                    <i data-lucide="check-circle-2" class="h-12 w-12 mx-auto text-green-500"></i>
+                    <p class="mt-2">No upcoming expiries. All clear!</p>
+                </div>`;
+            } else {
+                alertsList.innerHTML = alerts.map(alert => {
+                    let colorClass = 'bg-success-color';
+                    if (alert.days <= 30) colorClass = 'bg-danger-color';
+                    else if (alert.days <= 60) colorClass = 'bg-warning-color';
+
+                    return `
+                        <div class="flex items-center gap-4 p-3 rounded-md border">
+                            <span class="flex-shrink-0 h-3 w-3 rounded-full ${colorClass}"></span>
+                            <div class="flex-1 text-sm">${alert.message}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            lucide.createIcons();
+        };
+
+        const renderAll = () => {
+            renderWorkersTable();
+            renderSponsorsTable();
+            renderDashboard();
+            renderSettings();
+        };
+
+        const renderSettings = () => {
+            $('#license-name').value = state.settings.licenseName || '';
+            $('#license-expiry').value = state.settings.licenseExpiry || '';
+        };
+
+        // --- FIRESTORE OPERATIONS ---
+        const getDocPath = (collectionName, docId) => `/artifacts/${appId}/users/${userId}/${collectionName}/${docId}`;
+
+        const saveWorker = async (worker) => {
+            try {
+                const docRef = doc(db, getDocPath('workers', worker.id));
+                await setDoc(docRef, worker);
+            } catch (e) {
+                console.error("Error saving worker: ", e);
+                showAlertModal("Error", "Could not save worker data.");
+            }
+        };
+
+        const deleteWorker = async (workerId) => {
+            try {
+                await deleteDoc(doc(db, getDocPath('workers', workerId)));
+            } catch (e) {
+                console.error("Error deleting worker: ", e);
+                showAlertModal("Error", "Could not delete worker.");
+            }
+        };
+        
+        const saveSponsor = async (sponsor) => {
+            try {
+                await setDoc(doc(db, getDocPath('sponsors', sponsor.id)), sponsor);
+            } catch (e) {
+                console.error("Error saving sponsor: ", e);
+                showAlertModal("Error", "Could not save sponsor data.");
+            }
+        };
+
+        const deleteSponsor = async (sponsorId) => {
+            // Check if sponsor is assigned to any worker
+            if(state.workers.some(w => w.sponsorId === sponsorId)) {
+                showAlertModal("Cannot Delete Sponsor", "This sponsor is currently assigned to one or more workers. Please reassign workers first.");
+                return;
+            }
+            try {
+                await deleteDoc(doc(db, getDocPath('sponsors', sponsorId)));
+            } catch (e) {
+                console.error("Error deleting sponsor: ", e);
+                showAlertModal("Error", "Could not delete sponsor.");
+            }
+        };
+
+        const saveSettings = async () => {
+            const settings = {
+                licenseName: $('#license-name').value,
+                licenseExpiry: $('#license-expiry').value
+            };
+            try {
+                await setDoc(doc(db, getDocPath('appData', 'settings')), settings);
+                showAlertModal('Success', 'Settings saved successfully!');
+            } catch (e) {
+                console.error("Error saving settings: ", e);
+                showAlertModal("Error", "Could not save settings.");
+            }
+        };
+
+
+        // --- MODAL TEMPLATES & EVENT HANDLERS ---
+        const handleAddOrEditWorker = (workerId = null) => {
+            const worker = workerId ? state.workers.find(w => w.id === workerId) : null;
+            const isEditing = !!worker;
+
+            const getDocValue = (type, field) => {
+                if (!worker) return '';
+                const doc = worker.documents.find(d => d.type === type);
+                return doc ? doc[field] : '';
+            };
+
+            const modalHTML = `
+                <div id="modal-backdrop" class="fixed inset-0 z-40 opacity-0 transition-opacity duration-300" style="background-color: rgba(0,0,0,0.5);"></div>
+                <div id="modal-content" class="fixed inset-0 z-50 flex items-center justify-center p-4 transform scale-95 opacity-0 transition-transform duration-300">
+                    <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div class="p-6 border-b">
+                            <h3 class="text-xl font-semibold">${isEditing ? 'Edit' : 'Add'} Worker</h3>
+                        </div>
+                        <form id="worker-form" class="p-6 space-y-4">
+                            <input type="hidden" id="workerId" value="${worker?.id || ''}">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="workerName" class="block text-sm font-medium">Full Name</label>
+                                    <input type="text" id="workerName" value="${worker?.name || ''}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2" required>
+                                </div>
+                                <div>
+                                    <label for="workerNationality" class="block text-sm font-medium">Nationality</label>
+                                    <select id="workerNationality" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2" required>
+                                        <option value="">Select Nationality</option>
+                                        ${getNationalityOptions(worker?.nationality)}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <div class="flex-grow">
+                                    <label for="workerSponsor" class="block text-sm font-medium">Sponsor</label>
+                                    <select id="workerSponsor" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                        <option value="">Select a Sponsor</option>
+                                        ${getSponsorOptions(worker?.sponsorId)}
+                                    </select>
+                                </div>
+                                <button type="button" id="show-add-sponsor-form-btn" title="Add New Sponsor" class="p-2 bg-slate-100 hover:bg-slate-200 rounded-md border"><i data-lucide="plus" class="h-5 w-5 text-slate-600"></i></button>
+                            </div>
+                            <div id="add-sponsor-in-modal" class="hidden p-4 mt-2 border rounded-md bg-slate-50 space-y-3">
+                                <h4 class="font-semibold text-sm">Add New Sponsor</h4>
+                                <div>
+                                    <label for="newSponsorName" class="block text-xs font-medium text-slate-600">Sponsor Name</label>
+                                    <input type="text" id="newSponsorName" class="mt-1 block w-full text-sm border border-slate-300 rounded-md shadow-sm p-2" placeholder="Enter sponsor's full name">
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="save-sponsor-in-modal-btn" class="btn-primary text-sm font-semibold px-3 py-1.5 rounded-md">Save Sponsor</button>
+                                    <button type="button" id="cancel-add-sponsor-btn" class="text-sm px-3 py-1.5 rounded-md bg-slate-200 hover:bg-slate-300">Cancel</button>
+                                </div>
+                            </div>
+                            <hr class="my-4">
+                            <h4 class="font-semibold">Documents</h4>
+                            <!-- Passport -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border p-3 rounded-md">
+                                <div><label class="font-medium">Passport</label></div><div></div>
+                                <div>
+                                    <label for="passportNumber" class="text-sm">Passport Number</label>
+                                    <input type="text" id="passportNumber" value="${getDocValue('Passport', 'refNumber')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="passportExpiry" class="text-sm">Expiry Date</label>
+                                    <input type="date" id="passportExpiry" value="${getDocValue('Passport', 'expiryDate')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                            </div>
+                            <!-- Visa -->
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border p-3 rounded-md">
+                                <div><label class="font-medium">Visa</label></div><div></div>
+                                <div>
+                                    <label for="visaNumber" class="text-sm">Visa Number</label>
+                                    <input type="text" id="visaNumber" value="${getDocValue('Visa', 'refNumber')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="visaExpiry" class="text-sm">Expiry Date</label>
+                                    <input type="date" id="visaExpiry" value="${getDocValue('Visa', 'expiryDate')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                            </div>
+                            <!-- Insurance -->
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border p-3 rounded-md">
+                                <div><label class="font-medium">Insurance</label></div><div></div>
+                                <div>
+                                    <label for="insuranceNumber" class="text-sm">Policy Number</label>
+                                    <input type="text" id="insuranceNumber" value="${getDocValue('Insurance', 'refNumber')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="insuranceExpiry" class="text-sm">Expiry Date</label>
+                                    <input type="date" id="insuranceExpiry" value="${getDocValue('Insurance', 'expiryDate')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                            </div>
+                             <!-- Contract -->
+                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border p-3 rounded-md">
+                                <div><label class="font-medium">Work Contract</label></div><div></div>
+                                <div>
+                                    <label for="contractStartDate" class="text-sm">Start Date</label>
+                                    <input type="date" id="contractStartDate" value="${getDocValue('Contract', 'issueDate')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                                <div>
+                                    <label for="contractEndDate" class="text-sm">End Date</label>
+                                    <input type="date" id="contractEndDate" value="${getDocValue('Contract', 'expiryDate')}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end gap-3">
+                                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md bg-slate-200 hover:bg-slate-300">Cancel</button>
+                                <button type="submit" class="btn-primary px-4 py-2 rounded-md font-semibold">Save Worker</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            openModal(modalHTML);
+            lucide.createIcons();
+        };
+        
+        const handleAddOrEditSponsor = (sponsorId = null) => {
+            const sponsor = sponsorId ? state.sponsors.find(s => s.id === sponsorId) : null;
+            const isEditing = !!sponsor;
+            const modalHTML = `
+                <div id="modal-backdrop" class="fixed inset-0 z-40 opacity-0 transition-opacity duration-300" style="background-color: rgba(0,0,0,0.5);"></div>
+                <div id="modal-content" class="fixed inset-0 z-50 flex items-center justify-center p-4 transform scale-95 opacity-0 transition-transform duration-300">
+                    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg">
+                        <div class="p-6 border-b">
+                            <h3 class="text-xl font-semibold">${isEditing ? 'Edit' : 'Add'} Sponsor</h3>
+                        </div>
+                        <form id="sponsor-form" class="p-6 space-y-4">
+                            <input type="hidden" id="sponsorId" value="${sponsor?.id || ''}">
+                             <div>
+                                <label for="sponsorName" class="block text-sm font-medium">Sponsor Name</label>
+                                <input type="text" id="sponsorName" value="${sponsor?.name || ''}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2" required>
+                            </div>
+                             <div>
+                                <label for="sponsorPhone" class="block text-sm font-medium">Phone Number</label>
+                                <input type="tel" id="sponsorPhone" value="${sponsor?.phone || ''}" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">
+                            </div>
+                             <div>
+                                <label for="sponsorAddress" class="block text-sm font-medium">Address</label>
+                                <textarea id="sponsorAddress" rows="3" class="mt-1 block w-full border border-slate-300 rounded-md shadow-sm p-2">${sponsor?.address || ''}</textarea>
+                            </div>
+                            <div class="pt-4 flex justify-end gap-3">
+                                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md bg-slate-200 hover:bg-slate-300">Cancel</button>
+                                <button type="submit" class="btn-primary px-4 py-2 rounded-md font-semibold">Save Sponsor</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            openModal(modalHTML);
+            lucide.createIcons();
+        };
+
+        const setupEventListeners = () => {
+             // Search inputs
+            $('#worker-search').addEventListener('input', e => {
+                state.workerSearchTerm = e.target.value;
+                renderWorkersTable();
+            });
+
+            $('#sponsor-search').addEventListener('input', e => {
+                state.sponsorSearchTerm = e.target.value;
+                renderSponsorsTable();
+            });
+
+            document.body.addEventListener('click', async e => {
+                // Table header sorting
+                const header = e.target.closest('th[data-sort]');
+                if (header) {
+                    const pageId = header.closest('.page').id;
+                    const sortKey = header.dataset.sort;
+                    
+                    if (pageId === 'page-workers') {
+                        if (state.workerSort.key === sortKey) {
+                            state.workerSort.order = state.workerSort.order === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            state.workerSort.key = sortKey;
+                            state.workerSort.order = 'asc';
+                        }
+                        renderWorkersTable();
+                    } else if (pageId === 'page-sponsors') {
+                        if (state.sponsorSort.key === sortKey) {
+                            state.sponsorSort.order = state.sponsorSort.order === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            state.sponsorSort.key = sortKey;
+                            state.sponsorSort.order = 'asc';
+                        }
+                        renderSponsorsTable();
+                    }
+                }
+
+                // Main Navigation
+                if(e.target.closest('.nav-item')) {
+                    e.preventDefault();
+                    const pageId = e.target.closest('.nav-item').id.split('-')[1];
+                    showPage(pageId);
+                }
+                
+                // Action Buttons
+                if (e.target.closest('#add-worker-btn')) handleAddOrEditWorker();
+                if (e.target.closest('#add-sponsor-btn')) handleAddOrEditSponsor();
+
+                // In-modal add sponsor handlers
+                if (e.target.closest('#show-add-sponsor-form-btn')) {
+                    e.preventDefault();
+                    $('#add-sponsor-in-modal').classList.remove('hidden');
+                }
+                if (e.target.closest('#cancel-add-sponsor-btn')) {
+                    $('#add-sponsor-in-modal').classList.add('hidden');
+                    $('#newSponsorName').value = '';
+                }
+                if (e.target.closest('#save-sponsor-in-modal-btn')) {
+                    const newSponsorName = $('#newSponsorName').value.trim();
+                    if (!newSponsorName) {
+                        showAlertModal("Missing Information", "Please enter a sponsor name.");
+                        return;
+                    }
+                    const newSponsor = { id: crypto.randomUUID(), name: newSponsorName, phone: '', address: '' };
+                    
+                    await saveSponsor(newSponsor);
+                    
+                    // onSnapshot will update state.sponsors, so we just need to re-render the select
+                    const workerSponsorSelect = $('#workerSponsor');
+                    if (workerSponsorSelect) {
+                        workerSponsorSelect.innerHTML = `<option value="">Select a Sponsor</option>${getSponsorOptions(newSponsor.id)}`;
+                    }
+
+                    // Hide and reset the form
+                    $('#add-sponsor-in-modal').classList.add('hidden');
+                    $('#newSponsorName').value = '';
+                }
+
+                // Edit/Delete Buttons
+                if (e.target.closest('.edit-worker-btn')) handleAddOrEditWorker(e.target.closest('.edit-worker-btn').dataset.id);
+                if (e.target.closest('.edit-sponsor-btn')) handleAddOrEditSponsor(e.target.closest('.edit-sponsor-btn').dataset.id);
+
+                if (e.target.closest('.delete-worker-btn')) {
+                    const id = e.target.closest('.delete-worker-btn').dataset.id;
+                    const worker = state.workers.find(w => w.id === id);
+                    showConfirmationModal(
+                        'Delete Worker',
+                        `Are you sure you want to delete <strong>${worker?.name || 'this worker'}</strong>? This action cannot be undone.`,
+                        () => deleteWorker(id)
+                    );
+                }
+                if (e.target.closest('.delete-sponsor-btn')) {
+                    const id = e.target.closest('.delete-sponsor-btn').dataset.id;
+                    const sponsor = state.sponsors.find(s => s.id === id);
+                    showConfirmationModal(
+                        'Delete Sponsor',
+                        `Are you sure you want to delete <strong>${sponsor?.name || 'this sponsor'}</strong>? This can only be done if they have no assigned workers.`,
+                        () => deleteSponsor(id)
+                    );
+                }
+
+                // Settings
+                if (e.target.closest('#save-settings-btn')) {
+                    saveSettings();
+                }
+                
+                // Mobile Menu
+                if(e.target.closest('#menu-toggle')) {
+                    $('.sidebar').classList.toggle('-translate-x-full');
+                }
+            });
+            
+            document.body.addEventListener('submit', e => {
+                e.preventDefault();
+
+                if (e.target.id === 'worker-form') {
+                    const id = $('#workerId').value || crypto.randomUUID();
+                    const documents = [];
+                    // Helper to add doc if it has data
+                    const addDoc = (type, refNumber, expiryDate, issueDate) => {
+                         if (refNumber || expiryDate || issueDate) {
+                            documents.push({ 
+                                type: type || '',
+                                refNumber: refNumber || '', 
+                                expiryDate: expiryDate || '', 
+                                issueDate: issueDate || '' 
+                            });
+                        }
+                    };
+
+                    addDoc('Passport', $('#passportNumber').value, $('#passportExpiry').value);
+                    addDoc('Visa', $('#visaNumber').value, $('#visaExpiry').value);
+                    addDoc('Insurance', $('#insuranceNumber').value, $('#insuranceExpiry').value);
+                    addDoc('Contract', '', $('#contractEndDate').value, $('#contractStartDate').value);
+
+                    const workerData = {
+                        id,
+                        name: $('#workerName').value,
+                        nationality: $('#workerNationality').value,
+                        sponsorId: $('#workerSponsor').value,
+                        documents: documents
+                    };
+                    saveWorker(workerData);
+                    closeModal();
+                }
+                
+                if (e.target.id === 'sponsor-form') {
+                    const id = $('#sponsorId').value || crypto.randomUUID();
+                    const sponsorData = {
+                        id,
+                        name: $('#sponsorName').value,
+                        phone: $('#sponsorPhone').value,
+                        address: $('#sponsorAddress').value,
+                    };
+                    saveSponsor(sponsorData);
+                    closeModal();
+                }
+            });
+        };
+
+        // --- INITIALIZATION ---
+        const init = async () => {
+            lucide.createIcons();
+            
+            if (!firebaseConfig || Object.keys(firebaseConfig).length === 0) {
+                console.error("Firebase config is missing.");
+                $('#app-content').innerHTML = `<div class="text-center p-8 bg-red-100 text-red-800 rounded-lg">
+                    <h3 class="font-bold">Firebase Configuration Error</h3>
+                    <p>The application cannot connect to the database. Please ensure Firebase is set up correctly.</p>
+                </div>`;
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('debug');
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                userId = auth.currentUser.uid;
+                $('#userIdDisplay').textContent = userId.substring(0, 8) + '...';
+
+                // Setup listeners
+                onSnapshot(collection(db, `/artifacts/${appId}/users/${userId}/workers`), (snapshot) => {
+                    state.workers = snapshot.docs.map(doc => doc.data());
+                    renderAll();
+                });
+                onSnapshot(collection(db, `/artifacts/${appId}/users/${userId}/sponsors`), (snapshot) => {
+                    state.sponsors = snapshot.docs.map(doc => doc.data());
+                    renderAll();
+                });
+                 onSnapshot(doc(db, getDocPath('appData', 'settings')), (doc) => {
+                    state.settings = doc.exists() ? doc.data() : { licenseName: '', licenseExpiry: '' };
+                    renderAll();
+                });
+
+
+                $('#loading').classList.add('hidden');
+                showPage('dashboard');
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                 $('#app-content').innerHTML = `<div class="text-center p-8 bg-red-100 text-red-800 rounded-lg">
+                    <h3 class="font-bold">Application Error</h3>
+                    <p>Could not initialize the application. Check the console for more details.</p>
+                </div>`;
+            }
+
+            setupEventListeners();
+        };
+
+        init();
+    </script>
+</body>
+</html>
+
